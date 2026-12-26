@@ -7,6 +7,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      shots_branch:
+        description: Also push the screenshots to this branch (left out, they are only an artifact)
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -32,8 +37,33 @@ jobs:
           npm install --no-save --no-audit --no-fund playwright-core@1
           mkdir -p shots && mv shots-cpu.png shots/cpu-render.png
           node test/browser.mjs shots
+      - name: Keep the snapshot with the screenshots
+        if: always()
+        run: cp data/snapshot.json shots/ || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: screenshots
           path: shots
+
+  share:
+    if: always() && github.event_name == 'workflow_dispatch' && inputs.shots_branch != ''
+    needs: check
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: screenshots
+          path: shots
+      - name: Push the screenshots to a branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ inputs.shots_branch }}
+        run: |
+          cd shots
+          git init -q -b "$BRANCH"
+          git add -A
+          git -c user.name=cobstat -c user.email=cobstat@users.noreply.github.com commit -q -m "Screenshots from run $GITHUB_RUN_ID"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" "$BRANCH"

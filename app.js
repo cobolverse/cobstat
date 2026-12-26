@@ -97,11 +97,11 @@ function rebuild() {
 }
 
 function tell() {
-  const ago = t => humanAge((Date.now() - t) / 3.6e6);
+  const ago = t => Date.now() - t < 60e3 ? 'just now' : `${humanAge((Date.now() - t) / 3.6e6)} ago`;
   let text;
   if (FIXTURE) text = 'Made-up repos, to show every kind of tile. Remove ?fixture from the address for the real ones.';
-  else if (liveAt) text = `Live from GitHub, checked ${ago(liveAt)} ago.` + (gh.budget.remaining !== null ? ` ${gh.budget.remaining} of this browser's 60 calls an hour left.` : '');
-  else if (snapshotAt) text = `From a snapshot taken ${ago(snapshotAt)} ago.`;
+  else if (liveAt) text = `Live from GitHub, checked ${ago(liveAt)}.` + (gh.budget.remaining !== null ? ` ${gh.budget.remaining} of this browser's 60 calls an hour left.` : '');
+  else if (snapshotAt) text = `From a snapshot taken ${ago(snapshotAt)}.`;
   else text = 'No data yet.';
   if (lastError === 'limit') text += ` GitHub's hourly limit for this browser is used up, so live updates wait until ${new Date(gh.budget.reset || Date.now() + 3.6e6).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`;
   if (lastError === 'offline' && !FIXTURE) text += ' GitHub could not be reached just now.';
