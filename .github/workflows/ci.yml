@@ -1,0 +1,39 @@
+name: ci
+
+# Tests the model and the COBOL, takes a real snapshot of the org's public repos,
+# then opens the page in Chrome and checks what the shader drew. The screenshots
+# are kept as an artifact called screenshots.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Unit tests
+        run: npm test
+      - name: Snapshot of the public cobolverse repos
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/snapshot.mjs --out data/snapshot.json
+      - name: The same dashboard drawn on the CPU
+        run: node scripts/render-cpu.mjs data/snapshot.json shots-cpu.png 1280 1
+      - name: Open the page in Chrome
+        run: |
+          npm install --no-save --no-audit --no-fund playwright-core@1
+          mkdir -p shots && mv shots-cpu.png shots/cpu-render.png
+          node test/browser.mjs shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: shots

@@ -1,0 +1,12 @@
+{
+  "name": "cobstat",
+  "private": true,
+  "description": "The CI of every public cobolverse repo, drawn by a COBOL shader",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "snapshot": "node scripts/snapshot.mjs",
+    "preview": "node scripts/render-cpu.mjs --fixture preview.png",
+    "check": "node test/browser.mjs"
+  }
+}

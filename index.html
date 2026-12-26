@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cobstat · cobolverse CI, drawn in COBOL</title>
+<meta name="description" content="The CI of every public cobolverse repo, one tile each, every pixel computed by a COBOL program on your GPU.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='3' width='14' height='10' rx='2' fill='%2338f294'/%3E%3C/svg%3E">
+
+<header>
+  <div class="title">
+    <h1>cobstat</h1>
+    <p class="tagline">The CI of every public <a href="https://github.com/cobolverse">cobolverse</a> repo. Every pixel below is computed by <a href="#shader">one COBOL program</a>, compiled to a GPU shader by <a href="https://github.com/cobolverse/cobgl">cobgl</a> as the page loads.</p>
+  </div>
+  <dl class="counts" aria-live="polite">
+    <div><dt>failing</dt><dd id="n-fail">–</dd></div>
+    <div><dt>running</dt><dd id="n-run">–</dd></div>
+    <div><dt>passing</dt><dd id="n-pass">–</dd></div>
+    <div><dt>no CI</dt><dd id="n-none">–</dd></div>
+  </dl>
+</header>
+
+<main>
+  <p id="source" class="source">Loading…</p>
+  <div id="board" class="board">
+    <canvas id="screen" aria-hidden="true"></canvas>
+    <nav id="tiles" class="tiles" aria-label="Repositories"></nav>
+  </div>
+
+  <section class="legend" aria-label="How to read a tile">
+    <h2>Reading a tile</h2>
+    <ul>
+      <li><b>Colour</b> is the newest commit on the default branch: <span class="k pass">pass</span> <span class="k fail">fail</span> <span class="k run">running</span> <span class="k stop">cancelled</span> <span class="k none">no CI</span>. Failing repos come first.</li>
+      <li><b>Glow</b> is how recent that run is. It fades over a day.</li>
+      <li><b>Holes</b> are the last 16 commits, oldest on the left. A half-amber hole passed after a retry.</li>
+      <li><b>The bar</b> under the holes is the pass streak, full at 30. <b>X12</b> on the card is the same streak in digits.</li>
+      <li><b>Static</b> on a card means a flaky history: passes that needed a retry, or one failure between passes.</li>
+    </ul>
+  </section>
+
+  <details id="shader" class="shader">
+    <summary>The COBOL that draws every tile</summary>
+    <p>Edit it and press <b>Run</b>, or turn a dial. A mistake is reported with its line, and the last picture stays.</p>
+    <div id="dials" class="dials"></div>
+    <textarea id="code" spellcheck="false" aria-label="COBSTAT.cob source"></textarea>
+    <div class="row"><button id="run" type="button">Run</button> <button id="undo" type="button">Put it back</button> <span id="error" role="status"></span></div>
+  </details>
+</main>
+
+<footer>
+  <p>Public repos only. Data comes from GitHub's API, from your browser every few minutes and from a snapshot the site rebuilds. <a href="https://github.com/cobolverse/cobstat">Source</a>.</p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</html>
