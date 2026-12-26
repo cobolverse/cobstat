@@ -56,14 +56,18 @@ export function summarize(runs, now = Date.now()) {
     if (!bySha.has(r.sha)) bySha.set(r.sha, []);
     bySha.get(r.sha).push(r);
   }
-  const commits = [...bySha.entries()].map(([sha, rs]) => ({
+  // A workflow that ran more than once on a commit (a schedule, a re-run by hand) counts by its newest run.
+  // Each list is newest first, so the first run of a workflow is its newest.
+  const latest = all => all.filter((r, i) => all.findIndex(q => (q.wf ?? q.name) === (r.wf ?? r.name)) === i);
+  const commits = [...bySha.entries()].map(([sha, all]) => ({ sha, all, rs: latest(all) })).map(({ sha, all, rs }) => ({
     sha,
     code: commitCode(rs),
-    at: Math.max(...rs.map(r => Date.parse(r.at))),
+    failing: rs.filter(r => FAILED.has(r.co)).map(r => r.name).filter(Boolean),
+    at: Math.max(...all.map(r => Date.parse(r.at))),
     up: Math.max(...rs.map(r => Date.parse(r.up ?? r.at))),
     url: rs[0].url,
   }));
-  if (!commits.length) return { state: CODE.NONE, age: 0, streak: 0, flake: 0, history: Array(HISTORY).fill(CODE.NONE), commits: 0, last: null };
+  if (!commits.length) return { state: CODE.NONE, age: 0, streak: 0, flake: 0, history: Array(HISTORY).fill(CODE.NONE), commits: 0, failing: [], last: null };
 
   const newest = commits[0];
   const age = Math.max(0, (now - (newest.code === CODE.RUNNING ? newest.at : newest.up)) / 3.6e6);
@@ -86,7 +90,7 @@ export function summarize(runs, now = Date.now()) {
   const history = commits.slice(0, HISTORY).map(c => c.code).reverse();
   while (history.length < HISTORY) history.unshift(CODE.NONE);
 
-  return { state: newest.code, age, streak, flake, history, commits: commits.length, last: { sha: newest.sha, url: newest.url, at: new Date(newest.up).toISOString() } };
+  return { state: newest.code, age, streak, flake, history, commits: commits.length, failing: [...new Set(newest.failing)], last: { sha: newest.sha, url: newest.url, at: new Date(newest.up).toISOString() } };
 }
 
 const ORDER = { [CODE.FAIL]: 0, [CODE.RUNNING]: 1, [CODE.RETRY_PASS]: 2, [CODE.PASS]: 2, [CODE.CANCELLED]: 3, [CODE.NONE]: 4 };
@@ -121,7 +125,8 @@ export function describe(t) {
   const ago = t.state === CODE.NONE ? '' : `, last run ${humanAge(t.age)} ago`;
   const streak = t.streak ? `, ${t.streak} passing commit${t.streak === 1 ? '' : 's'} in a row` : '';
   const flaky = t.flake >= 0.15 ? ', flaky lately' : '';
-  return `${t.name}: ${WORDS[t.state]}${ago}${streak}${flaky}`;
+  const which = t.failing?.length ? ` (${t.failing.join(', ')})` : '';
+  return `${t.name}: ${WORDS[t.state]}${which}${ago}${streak}${flaky}`;
 }
 
 export function humanAge(hours) {

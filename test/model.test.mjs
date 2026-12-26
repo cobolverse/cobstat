@@ -72,3 +72,12 @@ test('only public repos are shown', () => {
   assert.equal(shown({ private: false, fork: true }), false);
   assert.equal(shown({}), false);
 });
+
+test('a workflow that ran again on the same commit counts by its newest run', () => {
+  const run = (wf, co, minutes) => ({ sha: 'a1', wf, name: wf, ev: 'schedule', st: 'completed', co, n: 1, at: new Date(NOW - minutes * 60e3).toISOString(), up: new Date(NOW - minutes * 60e3).toISOString() });
+  const fixed = summarize([run('nightly', 'failure', 120), run('nightly', 'success', 10), run('test', 'success', 200)], NOW);
+  assert.equal(fixed.state, CODE.PASS);
+  const broke = summarize([run('nightly', 'success', 120), run('nightly', 'failure', 10), run('test', 'success', 200)], NOW);
+  assert.equal(broke.state, CODE.FAIL);
+  assert.deepEqual(broke.failing, ['nightly']);
+});
