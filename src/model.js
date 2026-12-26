@@ -103,16 +103,17 @@ export const shown = repo => repo && repo.private === false && !repo.archived &&
 export function frameValues(tiles) {
   const n = Math.min(tiles.length, MAX_REPOS);
   const repo = new Float32Array(MAX_REPOS * 4), history = new Float32Array(MAX_REPOS * HISTORY);
-  let labels = '';
+  const names = [];
   for (let i = 0; i < MAX_REPOS; i++) {
     const t = tiles[i];
     if (i < n) {
       repo.set([t.state, t.age, t.streak, t.flake], i * 4);
       history.set(t.history, i * HISTORY);
     }
-    labels += ((i < n ? t.name : '') + ' '.repeat(NAME_LEN)).slice(0, NAME_LEN);
+    names.push(((i < n ? t.name : '') + ' '.repeat(NAME_LEN)).slice(0, NAME_LEN));
   }
-  return { 'TILE-COUNT': n, 'REPO-TABLE': repo, 'HISTORY-TABLE': history, LABELS: labels };
+  // REPO-NAME OCCURS 96: one string for each occurrence. (A single string would fill only the first.)
+  return { 'TILE-COUNT': n, 'REPO-TABLE': repo, 'HISTORY-TABLE': history, 'REPO-NAME': names };
 }
 
 /** What a screen reader says for a tile. */

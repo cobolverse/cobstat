@@ -28,7 +28,7 @@ test('the CPU twin colours each card by its state', () => {
   Object.assign(L, { SCREEN_W: 960, SCREEN_H: H, CLOCK: 0, TILE_COUNT: v['TILE-COUNT'], TILES_ACROSS: g.across, TILE_W: g.tileW, TILE_H: g.tileH, HOVER_TILE: 0, PX_SIZE: 1 });
   for (let i = 0; i < tiles.length; i++) [L.R_STATE[i], L.R_AGE[i], L.R_STREAK[i], L.R_FLAKE[i]] = v['REPO-TABLE'].slice(i * 4, i * 4 + 4);
   L.H_CODE.set(v['HISTORY-TABLE']);
-  L.LABELS.set(Buffer.from(v.LABELS, 'latin1'));
+  L.LABELS.set(Buffer.from(v['REPO-NAME'].join(''), 'latin1'));
   // A spot on each card's rim, halfway down its left edge.
   const rim = i => {
     const col = i % g.across, row = Math.floor(i / g.across);

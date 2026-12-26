@@ -23,7 +23,7 @@ Object.assign(L, { SCREEN_W: W, SCREEN_H: H, CLOCK: Number(clock), TILE_COUNT: v
   TILE_W: grid.tileW * pr, TILE_H: grid.tileH * pr, HOVER_TILE: 0, PX_SIZE: pr });
 for (let i = 0; i < v['TILE-COUNT']; i++) [L.R_STATE[i], L.R_AGE[i], L.R_STREAK[i], L.R_FLAKE[i]] = v['REPO-TABLE'].slice(i * 4, i * 4 + 4);
 L.H_CODE.set(v['HISTORY-TABLE']);
-L.LABELS.set(Buffer.from(v.LABELS, 'latin1'));
+L.LABELS.set(Buffer.from(v['REPO-NAME'].join(''), 'latin1'));
 
 const raw = Buffer.alloc((W * 3 + 1) * H);
 const byte = x => Math.max(0, Math.min(255, Math.round(x * 255)));

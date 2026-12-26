@@ -19,7 +19,7 @@ const gh = client();
 
 const repos = new Map();          // name -> { name, url, branch, pushed_at, runs }
 let snapshotAt = 0, liveAt = 0, lastError = null, tiles = [], hover = 0, grid = null, stage = null;
-let original = '';
+let original = '', held = null;   // held: a fixed CLOCK, for tests
 
 /* ---- data */
 
@@ -150,7 +150,7 @@ function values(seconds) {
 }
 
 function loop(ms) {
-  if (stage && grid && tiles.length) stage.frame(values(still.matches ? 1.3 : ms / 1000));
+  if (stage && grid && tiles.length) stage.frame(values(held ?? (still.matches ? 1.3 : ms / 1000)));
   if (still.matches) setTimeout(() => requestAnimationFrame(loop), 1000);
   else requestAnimationFrame(loop);
 }
@@ -197,4 +197,4 @@ requestAnimationFrame(loop);
 setInterval(refresh, REFRESH_MS);
 setInterval(() => { rebuild(); }, 30e3);   // ages move on
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - Math.max(liveAt, snapshotAt) > REFRESH_MS) refresh(); });
-window.cobstat = { get tiles() { return tiles; }, get stage() { return stage; }, refresh };
+window.cobstat = { get tiles() { return tiles; }, get stage() { return stage; }, get grid() { return grid; }, values, refresh, hold(seconds) { held = seconds; } };

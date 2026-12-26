@@ -57,8 +57,9 @@ test('the values fit the COBOL tables', () => {
   assert.equal(v['TILE-COUNT'], tiles.length);
   assert.equal(v['REPO-TABLE'].length, MAX_REPOS * 4);
   assert.equal(v['HISTORY-TABLE'].length, MAX_REPOS * HISTORY);
-  assert.equal(v.LABELS.length, MAX_REPOS * NAME_LEN);
-  assert.equal(v.LABELS.slice(0, NAME_LEN).trim(), tiles[0].name);
+  assert.equal(v['REPO-NAME'].length, MAX_REPOS);
+  assert.ok(v['REPO-NAME'].every(name => name.length === NAME_LEN));
+  assert.equal(v['REPO-NAME'][1].trim(), tiles[1].name);
   const many = Array.from({ length: 150 }, (_, i) => ({ ...tiles[0], name: `r${i}` }));
   assert.equal(frameValues(many)['TILE-COUNT'], MAX_REPOS);
 });
