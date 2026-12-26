@@ -3,8 +3,9 @@ name: pages
 # Builds the site with a fresh data/snapshot.json and deploys it to GitHub Pages,
 # every ten minutes and on every push to main.
 #
-# Nothing here runs until the repository variable COBSTAT_PUBLISH is "true", so a
-# private copy of this repo spends no Actions minutes and publishes nothing.
+# Nothing here runs while the repository is private, so a private copy spends no
+# Actions minutes and publishes nothing. The variable COBSTAT_PUBLISH=false turns
+# it off on a public one.
 on:
   push:
     branches: [main]
@@ -21,7 +22,7 @@ concurrency:
 
 jobs:
   build:
-    if: vars.COBSTAT_PUBLISH == 'true'
+    if: ${{ !github.event.repository.private && vars.COBSTAT_PUBLISH != 'false' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

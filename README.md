@@ -76,6 +76,6 @@ node scripts/render-cpu.mjs --fixture preview.png   # the same COBOL on the CPU,
 
 ## Publishing
 
-The Pages workflow does nothing until the repository variable `COBSTAT_PUBLISH` is `true`. To go live: make the
-repo public, turn on Pages with **GitHub Actions** as the source, and set the variable. The page is then at
-`https://cobolverse.github.io/cobstat/`, rebuilt every ten minutes.
+The Pages workflow does nothing while the repo is private. To go live: make the repo public and turn on Pages
+with **GitHub Actions** as the source. The page is then at `https://cobolverse.github.io/cobstat/`, rebuilt
+every ten minutes. Setting the repository variable `COBSTAT_PUBLISH` to `false` stops it again.
