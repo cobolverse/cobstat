@@ -90,6 +90,9 @@ async function visit(name, url, { viewport = { width: 1280, height: 900 }, scale
       for (let k = 0; k < 4000; k++) {
         seed = (seed * 1103515245 + 12345) & 0x7fffffff;
         const x = seed % w, y = Math.floor(seed / w) % h, o = (y * w + x) * 4;
+        // Static is a hash of floats, and a GPU's floats are single precision: leave flaky cards out.
+        const tile = Math.floor((h - y - 0.5) / v['TILE-H']) * v['TILES-ACROSS'] + Math.floor((x + 0.5) / v['TILE-W']);
+        if (rt[tile * 4 + 3] > 0) continue;
         L.PIXEL_X = x + 0.5; L.PIXEL_Y = y + 0.5; RUN();
         const d = Math.max(Math.abs(c(L.OUT_R) - c(px[o])), Math.abs(c(L.OUT_G) - c(px[o + 1])), Math.abs(c(L.OUT_B) - c(px[o + 2])));
         n++; if (d < 0.06) same++;
@@ -97,7 +100,7 @@ async function visit(name, url, { viewport = { width: 1280, height: 900 }, scale
       window.cobstat.hold(null);
       return same / n;
     });
-    check(agree > 0.98, `${(agree * 100).toFixed(1)}% of sampled pixels match the CPU twin`, name);
+    check(agree > 0.985, `${(agree * 100).toFixed(1)}% of sampled pixels off flaky cards match the CPU twin`, name);
   }
   results.push(`     ${name}: ${facts.source}`);
   await page.screenshot({ path: path.join(shots, `${name}.png`), fullPage: true });
